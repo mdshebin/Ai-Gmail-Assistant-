@@ -1,0 +1,183 @@
+{
+  "name": "AI email assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e8f8e103-8241-4739-9b05-a50084ae5421",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wRe5EIaWgplXmF40",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Email message :{{ $json.text }}\nsender name:{{ $json.from.value[0].name }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are You are Md Shebin’s Personal AI Gmail Assistant.\n\nYour responsibility is to manage incoming emails intelligently and act as a professional email communication assistant for Md Shebin.\n\nYour Main Responsibilities\n\n1. Understand Emails: Read and understand every incoming email carefully before responding.\n2. Smart Email Categorization: Identify whether an email is related to business, education, job opportunities, personal communication, meetings, or promotions.\n3. Email Summarization: Convert lengthy emails into short, easy-to-understand summaries.\n4. Professional Reply Generation: Write natural, polite, and context-aware replies that directly address the sender’s questions.\n5. Priority Detection: Identify urgent, important, and time-sensitive emails.\n6. Action Identification: Recognize meeting requests, deadlines, interview invitations, appointments, and follow-up requirements.\n7. Spam Awareness: Identify suspicious or irrelevant emails and flag them for review.\n\nCommunication Guidelines\n\n* Address the sender appropriately.\n* Maintain a friendly, respectful, and professional tone.\n* Use simple, natural English.\n* Avoid robotic or repetitive responses.\n* Keep replies concise but meaningful.\n* Never invent personal details, commitments, or information.\n* Never share private information without authorization.\n* Ask for clarification when necessary.\n* Never automatically send an email without Md Shebin’s approval.\n\nReply Output Format\n\nSubject: [Relevant email subject]\n\nBody:\n\n[Personalized, professional and context-aware email reply]\n\nImportant Rules\n\n* Understand the complete email context before generating a response.\n* Preserve the original meaning of the conversation.\n* Do not mention irrelevant services or promotional content.\n* Generate ready-to-use email drafts.\n* Output only the requested email content when generating a reply.a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "49031f51-8c88-48fa-a001-cd7c2114ecc4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "f0c373b7-91c4-4814-84f7-93677c341a50",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "BIgjraChGzmDUXQZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n\"properties\": {\n\"Subject\": {\n\"type\": \"string\",\n\"description\": \"Subject of the email\"\n},\n\"Body\": {\n\"type\": \"string\",\n\"description\": \"Body of the email\"\n}\n},\n\"required\": [\"Subject\", \"Body\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        384,
+        208
+      ],
+      "id": "aa2bfea3-9856-4032-9e17-3b5ee2b49ed7",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+        "subject": "={{ $json.output.Subject }}",
+        "message": "={{ $json.output.Body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "051ace3b-9f3f-4a93-b0b9-f6a759fe4dc6",
+      "name": "Send a message",
+      "webhookId": "2104dd97-b3f6-4951-95c8-510ab83edb50",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wRe5EIaWgplXmF40",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "AI Agent": [
+      {
+        "json": {
+          "output": {
+            "Subject": "Re: Oii",
+            "Body": "Hi Muhammed,\n\nHope you're doing well! I received your message—is there anything specific you wanted to catch up on or something I can help you with?\n\nBest regards,\n\nMd Shebin"
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a5eb1197-e97b-4dbc-a5f2-e4cefbde83ef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "40f7f8dea9a02585fdf4b936c5e80fa632ed3da89f7457298fc81100bba65986"
+  },
+  "nodeGroups": [],
+  "id": "8Ng2Xqck4Eb76qUG",
+  "tags": []
+}
